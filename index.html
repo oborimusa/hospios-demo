@@ -3,42 +3,21 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<!-- NO CACHE TAGS TO FORCE GITHUB TO UPDATE -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<title>HospiOS V3 · Mobile Test</title>
+<title>HospiOS V3.2 · Customizable</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
   :root{--primary:#0f6b5c;--primary-light:#e3f1f0;--dark:#0b1e2b;--bg:#f4f7f9;--white:#fff;--border:#dce4ec;--text:#2e4057;--text-light:#6b7e8f;--danger:#d9534f;--warning:#f0ad4e;--success:#5cb85c}
   *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden; position: relative;}
 
-  /* --- CHECKBOX HACK (NO JAVASCRIPT NEEDED) --- */
-  #menu-toggle { display: none; } /* Hide the actual checkbox */
-  
-  .overlay {
-    display: none;
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 999; 
-    cursor: pointer;
-  }
+  /* MENU CHECKBOX HACK */
+  #menu-toggle { display: none; }
+  .overlay { display: none; position: fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:999; }
   #menu-toggle:checked ~ .overlay { display: block; }
 
-  .sidebar{
-    width:250px;
-    background:var(--dark);
-    color:#fff;
-    display:flex;
-    flex-direction:column;
-    flex-shrink:0;
-    z-index:1000;
-    transition:transform 0.3s ease-in-out;
-  }
+  .sidebar{width:250px;background:var(--dark);color:#fff;display:flex;flex-direction:column;flex-shrink:0;z-index:1000;transition:transform 0.3s ease-in-out;}
   #menu-toggle:checked ~ .sidebar { transform:translateX(0); }
-
   .brand{padding:24px;font-size:1.5rem;font-weight:800;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.1)}
   .brand span{color:#6bc5b0}
   .nav-menu{padding:20px 0;flex:1;overflow-y:auto}
@@ -48,17 +27,7 @@
   
   .main-content{flex:1;display:flex;flex-direction:column;overflow:hidden;width:100%; position: relative; z-index: 10;}
   .topbar{background:var(--white);padding:14px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border); flex-shrink: 0;}
-  
-  /* The Hamburger Label */
-  .hamburger-label {
-    display: none;
-    font-size: 1.5rem;
-    color: var(--dark);
-    cursor: pointer;
-    margin-right: 15px;
-    padding: 5px;
-    user-select: none;
-  }
+  .hamburger-label {display:none;font-size:1.5rem;color:var(--dark);cursor:pointer;margin-right:15px;padding:5px;user-select:none;}
 
   .view{display:none;padding:20px;overflow-y:auto;flex:1}
   .view.active{display:block}
@@ -85,7 +54,7 @@
   .menu-item p{font-weight:700;color:var(--primary)}
   .btn{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px;font-size:.95rem}
   .btn-outline{background:#fff;color:var(--primary);border:1px solid var(--primary)}
-  .row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem}
+  .row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:.9rem}
   input,select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin:8px 0;font-size:.95rem}
   
   .kds-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
@@ -96,19 +65,12 @@
   
   .toast{position:fixed;bottom:20px;right:20px;background:var(--dark);color:#fff;padding:14px 20px;border-radius:8px;font-weight:600;opacity:0;transform:translateY(20px);transition:.3s;z-index:2000}
   .toast.show{opacity:1;transform:translateY(0)}
+
+  .delete-btn { background:var(--danger); color: white; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; margin-left: 10px; }
   
-  /* --- MOBILE RESPONSIVENESS --- */
   @media(max-width:768px){
-    .sidebar{
-      position:fixed;
-      top:0;
-      bottom:0;
-      left:0;
-      transform:translateX(-100%); /* Hide by default */
-    }
-    .hamburger-label{
-      display:block; /* Show hamburger on mobile */
-    }
+    .sidebar{ position:fixed; top:0; bottom:0; left:0; transform:translateX(-100%); }
+    .hamburger-label{ display:block; }
     .pos-layout{ grid-template-columns:1fr; }
     .stats-grid{ grid-template-columns:repeat(2,1fr); }
     .room-grid, .menu-grid{ grid-template-columns:repeat(2,1fr); }
@@ -117,31 +79,24 @@
 </head>
 <body>
 
-<!-- THE INVISIBLE CHECKBOX -->
 <input type="checkbox" id="menu-toggle">
-
-<!-- THE OVERLAY (Clicking this closes the menu) -->
 <label for="menu-toggle" class="overlay"></label>
 
-<!-- SIDEBAR -->
 <div class="sidebar" id="sidebar">
-  <div class="brand"><i class="fas fa-hotel"></i> Hospi<span>OS</span> <span style="font-size:.7rem;background:#6bc5b0;color:#0b1e2b;padding:2px 6px;border-radius:10px">V3</span></div>
+  <div class="brand"><i class="fas fa-hotel"></i> Hospi<span>OS</span> <span style="font-size:.7rem;background:#6bc5b0;color:#0b1e2b;padding:2px 6px;border-radius:10px">V3.2</span></div>
   <div class="nav-menu">
-    <!-- Notice: The onclick now ALSO unchecks the box by simulating a click on the label -->
-    <div class="nav-item active" onclick="showView('dashboard',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-chart-pie"></i> Dashboard</div>
-    <div class="nav-item" onclick="showView('frontdesk',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-bell-concierge"></i> Front Desk</div>
-    <div class="nav-item" onclick="showView('staff',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-users"></i> Staff & Roster</div>
-    <div class="nav-item" onclick="showView('pos',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-utensils"></i> Restaurant POS</div>
-    <div class="nav-item" onclick="showView('kds',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-fire-burner"></i> Kitchen (KDS)</div>
-    <div class="nav-item" onclick="showView('settings',this); document.getElementById('menu-toggle').checked = false;"><i class="fas fa-gear"></i> Settings</div>
+    <div id="nav-dashboard" class="nav-item active" onclick="showView('dashboard',this); closeMenu();"><i class="fas fa-chart-pie"></i> Dashboard</div>
+    <div id="nav-frontdesk" class="nav-item" onclick="showView('frontdesk',this); closeMenu();"><i class="fas fa-bell-concierge"></i> Front Desk</div>
+    <div id="nav-staff" class="nav-item" onclick="showView('staff',this); closeMenu();"><i class="fas fa-users"></i> Staff & Roster</div>
+    <div id="nav-pos" class="nav-item" onclick="showView('pos',this); closeMenu();"><i class="fas fa-utensils"></i> Restaurant POS</div>
+    <div id="nav-kds" class="nav-item" onclick="showView('kds',this); closeMenu();"><i class="fas fa-fire-burner"></i> Kitchen (KDS)</div>
+    <div id="nav-settings" class="nav-item" onclick="showView('settings',this); closeMenu();"><i class="fas fa-gear"></i> Settings & Add Items</div>
   </div>
 </div>
 
-<!-- MAIN CONTENT -->
 <div class="main-content">
   <div class="topbar">
     <div style="display:flex;align-items:center">
-      <!-- THE LABEL ACTS AS THE BUTTON -->
       <label for="menu-toggle" class="hamburger-label"><i class="fas fa-bars"></i></label>
       <b id="pageTitle">Dashboard</b> · <span id="hotelNameLabel" style="margin-left:6px;color:var(--text-light)">Osogbo Grand Hotel</span>
     </div>
@@ -158,8 +113,8 @@
     </div>
     <div class="panel"><h3>Live Operations Feed</h3><div id="feed"></div></div>
     <div class="panel"><h3>Quick Actions</h3>
-      <button class="btn" onclick="showView('frontdesk',document.querySelectorAll('.nav-item')[1])">Check In Room</button>
-      <button class="btn btn-outline" onclick="showView('pos',document.querySelectorAll('.nav-item')[3])">New Restaurant Order</button>
+      <button class="btn" onclick="navigateTo('frontdesk')">Check In Room</button>
+      <button class="btn btn-outline" onclick="navigateTo('pos')">New Restaurant Order</button>
     </div>
   </div>
 
@@ -197,19 +152,59 @@
     <div class="kds-grid" id="kdsBoard"></div>
   </div>
 
-  <!-- SETTINGS -->
+  <!-- SETTINGS & ADD ITEMS -->
   <div id="settings" class="view">
-    <h3>Settings</h3>
+    <h3>Settings & Management</h3>
+    
     <div class="panel">
+      <h4>Hotel Details</h4>
       <label>Hotel Name</label><input id="hotelName" value="Osogbo Grand Hotel" oninput="saveSettings()">
-      <label>Country (Updates Currency & Menu)</label>
+      <label>Country (Updates Currency)</label>
       <select id="countrySelect" onchange="changeCountry()">
         <option value="NG">Nigeria · Naira ₦</option>
         <option value="GH">Ghana · Cedi GH₵</option>
         <option value="KE">Kenya · Shilling KSh</option>
         <option value="ZA">South Africa · Rand R</option>
       </select>
-      <button class="btn btn-outline" onclick="resetDemo()" style="margin-top:20px;border-color:var(--danger);color:var(--danger)">Reset Demo Data</button>
+    </div>
+
+    <!-- ADD ROOM -->
+    <div class="panel">
+      <h4>Add New Room</h4>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <input id="newRoomNum" placeholder="Room No. (e.g. 105)" style="flex:1; min-width:100px">
+        <select id="newRoomType" style="flex:1; min-width:100px">
+          <option>Standard</option>
+          <option>Deluxe</option>
+          <option>Executive</option>
+          <option>Suite</option>
+        </select>
+        <button class="btn" style="width:auto; padding:10px 20px; margin:8px 0;" onclick="addRoom()">Add Room</button>
+      </div>
+      <div id="manageRoomsList" style="margin-top:10px;"></div>
+    </div>
+
+    <!-- ADD MENU ITEM -->
+    <div class="panel">
+      <h4>Add Menu Item</h4>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <input id="newItemName" placeholder="Item Name (e.g. Egusi Soup)" style="flex:2; min-width:150px">
+        <input id="newItemPrice" type="number" placeholder="Price" style="flex:1; min-width:80px">
+        <select id="newItemIcon" style="flex:1; min-width:80px">
+          <option value="fa-bowl-rice">Rice</option>
+          <option value="fa-drumstick-bite">Meat</option>
+          <option value="fa-bowl-food">Soup</option>
+          <option value="fa-fire">Grill</option>
+          <option value="fa-beer-mug-empty">Drink</option>
+          <option value="fa-cake-candles">Dessert</option>
+        </select>
+        <button class="btn" style="width:auto; padding:10px 20px; margin:8px 0;" onclick="addMenuItem()">Add Item</button>
+      </div>
+      <div id="manageMenuList" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="panel">
+      <button class="btn btn-outline" onclick="resetDemo()" style="border-color:var(--danger);color:var(--danger)">Reset All Demo Data</button>
     </div>
   </div>
 </div>
@@ -217,7 +212,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
-// ---------- STATE ----------
+// ---------- DATA ----------
 const COUNTRIES = {
   NG:{code:'NGN',symbol:'₦',label:'NGN · ₦',roomPrice:15000,region:'West Africa'},
   GH:{code:'GHS',symbol:'GH₵',label:'GHS · GH₵',roomPrice:350,region:'West Africa'},
@@ -225,42 +220,59 @@ const COUNTRIES = {
   ZA:{code:'ZAR',symbol:'R',label:'ZAR · R',roomPrice:850,region:'Southern Africa'}
 };
 
-const MENUS = {
+const DEFAULT_MENUS = {
   'West Africa':[ {name:'Jollof Rice',price:4500,icon:'fa-bowl-rice'}, {name:'Fried Rice',price:5500,icon:'fa-drumstick-bite'}, {name:'Amala + Ewedu',price:4000,icon:'fa-bowl-food'}, {name:'Pepper Soup',price:5000,icon:'fa-bowl-food'}, {name:'Suya Platter',price:6000,icon:'fa-fire'}, {name:'Ofada + Sauce',price:5000,icon:'fa-bowl-rice'} ],
   'East Africa':[ {name:'Pilau + Chicken',price:800,icon:'fa-bowl-rice'}, {name:'Nyama Choma',price:1200,icon:'fa-fire'}, {name:'Ugali + Sukuma',price:600,icon:'fa-bowl-food'}, {name:'Chapati + Beans',price:500,icon:'fa-bread-slice'}, {name:'Mandazi',price:200,icon:'fa-cookie'}, {name:'Tea + Samosa',price:300,icon:'fa-mug-hot'} ],
   'Southern Africa':[ {name:'Pap + Boerewors',price:180,icon:'fa-bowl-food'}, {name:'Bunny Chow',price:120,icon:'fa-bread-slice'}, {name:'Braai Platter',price:250,icon:'fa-fire'}, {name:'Bobotie',price:150,icon:'fa-bowl-rice'}, {name:'Chicken + Chips',price:140,icon:'fa-drumstick-bite'}, {name:'Malva Pudding',price:90,icon:'fa-cake-candles'} ]
 };
 
-let state = JSON.parse(localStorage.getItem('hospios_v3')) || {
-  hotelName:'Osogbo Grand Hotel', country:'NG',
+// Load state or create default
+let state = JSON.parse(localStorage.getItem('hospios_v3_2')) || {
+  hotelName:'Osogbo Grand Hotel', 
+  country:'NG',
   rooms:[ {id:'101',type:'Standard',status:'available'}, {id:'102',type:'Standard',status:'occupied'}, {id:'103',type:'Deluxe',status:'cleaning'}, {id:'104',type:'Deluxe',status:'available'}, {id:'201',type:'Executive',status:'occupied'}, {id:'202',type:'Suite',status:'available'} ],
   staff:[ {name:'Aisha Bello',role:'Waiter',shift:'Morning',salary:65000,present:true}, {name:'Tunde Ojo',role:'Chef',shift:'Afternoon',salary:95000,present:true}, {name:'Funke Ade',role:'Housekeeping',shift:'Morning',salary:55000,present:false} ],
-  todayRevenue: 0, orders: []
+  customMenu: [], // Holds user-added items
+  todayRevenue: 0, 
+  orders: []
 };
+
+// If no custom menu exists, initialize with defaults for the current region
+if (!state.customMenu || state.customMenu.length === 0) {
+  state.customMenu = [...DEFAULT_MENUS[COUNTRIES[state.country].region]];
+}
+
 let cart = [];
 
-// ---------- FUNCTIONS ----------
-function save(){ localStorage.setItem('hospios_v3', JSON.stringify(state)); renderAll(); }
-function money(n){ const c = COUNTRIES[state.country]; return c.symbol + ' ' + Number(n).toLocaleString(); }
-function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
-
+// ---------- NAVIGATION ----------
+function closeMenu() { document.getElementById('menu-toggle').checked = false; }
+function navigateTo(viewId) {
+  const targetEl = document.getElementById('nav-' + viewId);
+  showView(viewId, targetEl);
+  closeMenu();
+}
 function showView(id, el){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(el) el.classList.add('active');
-  document.getElementById('pageTitle').innerText = el ? el.innerText.trim() : id;
+  if(el) {
+    el.classList.add('active');
+    document.getElementById('pageTitle').innerText = el.innerText.trim();
+  }
 }
+
+// ---------- CORE APP ----------
+function save(){ localStorage.setItem('hospios_v3_2', JSON.stringify(state)); renderAll(); }
+function money(n){ const c = COUNTRIES[state.country]; return c.symbol + ' ' + Number(n).toLocaleString(); }
+function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
 
 function renderAll(){
   const c = COUNTRIES[state.country];
-  const region = c.region;
   
   document.getElementById('currencyLabel').innerText = c.label;
   document.getElementById('hotelNameLabel').innerText = state.hotelName;
   document.getElementById('hotelName').value = state.hotelName;
   document.getElementById('countrySelect').value = state.country;
-  document.getElementById('menuRegionLabel').innerText = region;
 
   let occ = Math.round(state.rooms.filter(r=>r.status==='occupied').length / state.rooms.length * 100);
   document.getElementById('statOcc').innerText = occ + '%';
@@ -268,6 +280,7 @@ function renderAll(){
   document.getElementById('statStaff').innerText = state.staff.filter(s=>s.present).length + '/' + state.staff.length;
   document.getElementById('statAvail').innerText = state.rooms.filter(r=>r.status==='available').length;
 
+  // Render Rooms
   const board=document.getElementById('roomBoard'); board.innerHTML='';
   state.rooms.forEach(r=>{
     let d=document.createElement('div'); d.className='room-card '+r.status;
@@ -276,434 +289,29 @@ function renderAll(){
     board.appendChild(d);
   });
 
+  // Render Staff
   const sl=document.getElementById('staffList'); sl.innerHTML='';
   state.staff.forEach((s,i)=>{
     sl.innerHTML+=`<div class="row"><span><b>${s.name}</b><br><small>${s.role} · ${s.shift} · ${money(s.salary)}/mo</small></span><span><span class="badge" style="background:${s.present?'#e6f7e6':'#fde8e8'}">${s.present?'On Duty':'Absent'}</span> <button onclick="togglePresent(${i})" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;cursor:pointer">Toggle</button></span></div>`;
   });
 
+  // Render Menu (Using Custom Menu)
   const mg=document.getElementById('menuGrid'); mg.innerHTML='';
-  MENUS[region].forEach(m=>{
+  state.customMenu.forEach((m, index)=>{
+    // Currency conversion logic
     let displayPrice = m.price;
     if (state.country === 'GH') displayPrice = Math.round(m.price / 10);
     if (state.country === 'ZA') displayPrice = Math.round(m.price / 20);
     if (state.country === 'KE') displayPrice = Math.round(m.price / 2);
+    
     let d=document.createElement('div'); d.className='menu-item';
     d.innerHTML=`<i class="fas ${m.icon}" style="font-size:1.4rem;color:var(--primary)"></i><h4>${m.name}</h4><p>${money(displayPrice)}</p>`;
-    d.onclick=()=>{ cart.push({...m, price: displayPrice}); renderCart(); toast(m.name+' added'); };
+    d.onclick=()=>{ cart.push({name: m.name, price: displayPrice}); renderCart(); toast(m.name+' added'); };
     mg.appendChild(d);
   });
 
-  document.getElementById('feed').innerHTML = `
-    <p style="margin-bottom:10px">✓ ${state.staff.filter(s=>s.present).length} staff clocked in today</p>
-    <p style="margin-bottom:10px">✓ ${state.orders.length} active kitchen orders</p>
-    <p style="margin-bottom:10px">✓ ${money(state.todayRevenue)} in F&B revenue today</p>
-    <p style="margin-bottom:10px">✓ ${state.rooms.filter(r=>r.status==='occupied').length} rooms occupied out of ${state.rooms.length}</p>
-  `;
-  renderCart();
-  renderKDS();
-}
-
-function renderCart(){
-  const el=document.getElementById('cartItems'); let total=0;
-  if(cart.length===0) el.innerHTML='<p style="color:var(--text-light);text-align:center;padding:20px">No items yet</p>';
-  else { el.innerHTML=''; cart.forEach(i=>{ total+=i.price; el.innerHTML+=`<div class="row"><span>${i.name}</span><b>${money(i.price)}</b></div>`; }); }
-  document.getElementById('cartTotal').innerText = money(total);
-}
-
-function renderKDS(){
-  const kdsBoard = document.getElementById('kdsBoard');
-  if(state.orders.length === 0){
-    kdsBoard.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;background:var(--white);border-radius:12px;color:var(--text-light)"><i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i><h3>No active orders</h3><p>Go to POS to create an order.</p></div>`;
-    return;
-  }
-  kdsBoard.innerHTML = '';
-  state.orders.forEach((order, index) => {
-    let itemsHtml = order.items.map(i => `<div class="ticket-item"><span>${i.name}</span></div>`).join('');
-    kdsBoard.innerHTML += `
-      <div class="ticket">
-        <div class="ticket-header"><span>#${order.id}</span><span>New</span></div>
-        ${itemsHtml}
-        <button class="ticket-btn" onclick="completeOrder(${index})">Mark Served</button>
-      </div>
-    `;
-  });
-}
-
-function sendToKitchen(){
-  if(cart.length === 0) return toast('Cart is empty');
-  let total = cart.reduce((a,b)=>a+b.price,0);
-  state.todayRevenue += total;
-  state.orders.push({ id: Math.floor(Math.random()*900)+100, items: [...cart] });
-  cart=[]; save(); toast('Order sent to Kitchen!');
-}
-
-function completeOrder(index){
-  const order = state.orders[index];
-  state.orders.splice(index, 1);
-  save(); toast(`Order #${order.id} completed.`);
-}
-
-function clearCart(){ cart=[]; renderCart(); }
-
-function addStaff(){
-  const name=document.getElementById('staffName').value.trim();
-  if(!name) return toast('Enter staff name');
-  state.staff.push({name, role:document.getElementById('staffRole').value, shift:document.getE></div></div>
-      <div class="panel"><h3>Current Order</h3><div id="cartItems"></div><div class="row"><b>Total</b><b id="cartTotal">₦0</b></div><button class="btn" onclick="sendToKitchen()">Send to Kitchen</button><button class="btn btn-outline" onclick="clearCart()">Clear</button></div>
-    </div>
-  </div>
-
-  <!-- KITCHEN DISPLAY -->
-  <div id="kds" class="view">
-    <h3>Kitchen Display System</h3>
-    <div class="kds-grid" id="kdsBoard">
-      <div style="grid-column:1/-1;padding:40px;text-align:center;background:var(--white);border-radius:12px;color:var(--text-light)">
-        <i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i>
-        <h3>No active orders</h3>
-        <p>Go to POS to create an order.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS -->
-  <div id="settings" class="view">
-    <h3>Settings</h3>
-    <div class="panel">
-      <label>Hotel Name</label><input id="hotelName" value="Osogbo Grand Hotel" oninput="saveSettings()">
-      <label>Country (Updates Currency & Menu)</label>
-      <select id="countrySelect" onchange="changeCountry()">
-        <option value="NG">Nigeria · Naira ₦</option>
-        <option value="GH">Ghana · Cedi GH₵</option>
-        <option value="KE">Kenya · Shilling KSh</option>
-        <option value="ZA">South Africa · Rand R</option>
-      </select>
-      <button class="btn btn-outline" onclick="resetDemo()" style="margin-top:20px;border-color:var(--danger);color:var(--danger)">Reset Demo Data</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<script>
-// ---------- LOCALIZED DATA & CURRENCY ----------
-const COUNTRIES = {
-  NG:{code:'NGN',symbol:'₦',label:'NGN · ₦',roomPrice:15000,region:'West Africa'},
-  GH:{code:'GHS',symbol:'GH₵',label:'GHS · GH₵',roomPrice:350,region:'West Africa'},
-  KE:{code:'KES',symbol:'KSh',label:'KES · KSh',roomPrice:5000,region:'East Africa'},
-  ZA:{code:'ZAR',symbol:'R',label:'ZAR · R',roomPrice:850,region:'Southern Africa'}
-};
-
-const MENUS = {
-  'West Africa':[
-    {name:'Jollof Rice',price:4500,icon:'fa-bowl-rice'},
-    {name:'Fried Rice + Chicken',price:5500,icon:'fa-drumstick-bite'},
-    {name:'Amala + Ewedu',price:4000,icon:'fa-bowl-food'},
-    {name:'Pepper Soup',price:5000,icon:'fa-bowl-food'},
-    {name:'Suya Platter',price:6000,icon:'fa-fire'},
-    {name:'Ofada + Sauce',price:5000,icon:'fa-bowl-rice'}
-  ],
-  'East Africa':[
-    {name:'Pilau + Chicken',price:800,icon:'fa-bowl-rice'},
-    {name:'Nyama Choma',price:1200,icon:'fa-fire'},
-    {name:'Ugali + Sukuma',price:600,icon:'fa-bowl-food'},
-    {name:'Chapati + Beans',price:500,icon:'fa-bread-slice'},
-    {name:'Mandazi (3pcs)',price:200,icon:'fa-cookie'},
-    {name:'Tea + Samosa',price:300,icon:'fa-mug-hot'}
-  ],
-  'Southern Africa':[
-    {name:'Pap + Boerewors',price:180,icon:'fa-bowl-food'},
-    {name:'Bunny Chow',price:120,icon:'fa-bread-slice'},
-    {name:'Braai Platter',price:250,icon:'fa-fire'},
-    {name:'Bobotie',price:150,icon:'fa-bowl-rice'},
-    {name:'Chicken + Chips',price:140,icon:'fa-drumstick-bite'},
-    {name:'Malva Pudding',price:90,icon:'fa-cake-candles'}
-  ]
-};
-
-// ---------- STATE WITH PERSISTENCE ----------
-let state = JSON.parse(localStorage.getItem('hospios_v2_2')) || {
-  hotelName:'Osogbo Grand Hotel',
-  country:'NG',
-  rooms:[
-    {id:'101',type:'Standard',status:'available'},
-    {id:'102',type:'Standard',status:'occupied'},
-    {id:'103',type:'Deluxe',status:'cleaning'},
-    {id:'104',type:'Deluxe',status:'available'},
-    {id:'201',type:'Executive',status:'occupied'},
-    {id:'202',type:'Suite',status:'available'}
-  ],
-  staff:[
-    {name:'Aisha Bello',role:'Waiter / Waitress',shift:'Morning Shift',salary:65000,present:true},
-    {name:'Tunde Ojo',role:'Chef / Cook',shift:'Afternoon Shift',salary:95000,present:true},
-    {name:'Funke Ade',role:'Housekeeping',shift:'Morning Shift',salary:55000,present:false}
-  ],
-  todayRevenue: 0,
-  orders: []
-};
-
-let cart = [];
-
-// ---------- CORE FUNCTIONS ----------
-function save(){ localStorage.setItem('hospios_v2_2', JSON.stringify(state)); renderAll(); }
-function money(n){ const c = COUNTRIES[state.country]; return c.symbol + ' ' + Number(n).toLocaleString(); }
-function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
-
-function toggleMenu(){ 
-  document.getElementById('sidebar').classList.toggle('open'); 
-  document.getElementById('overlay').classList.toggle('open'); 
-}
-
-function showView(id, el){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(el) el.classList.add('active');
-  document.getElementById('pageTitle').innerText = el ? el.innerText.trim() : id;
-  if(window.innerWidth<=768) toggleMenu();
-}
-
-// ---------- RENDERING ----------
-function renderAll(){
-  const c = COUNTRIES[state.country];
-  const region = c.region;
-  
-  document.getElementById('currencyLabel').innerText = c.label;
-  document.getElementById('hotelNameLabel').innerText = state.hotelName;
-  document.getElementById('hotelName').value = state.hotelName;
-  document.getElementById('countrySelect').value = state.country;
-  document.getElementById('menuRegionLabel').innerText = region;
-
-  let occ = Math.round(state.rooms.filter(r=>r.status==='occupied').length / state.rooms.length * 100);
-  document.getElementById('statOcc').innerText = occ + '%';
-  document.getElementById('statRev').innerText = money(state.todayRevenue);
-  document.getElementById('statStaff').innerText = state.staff.filter(s=>s.present).length + '/' + state.staff.length;
-  document.getElementById('statAvail').innerText = state.rooms.filter(r=>r.status==='available').length;
-
-  const board=document.getElementById('roomBoard'); board.innerHTML='';
-  state.rooms.forEach(r=>{
-    let d=document.createElement('div'); d.className='room-card '+r.status;
-    d.innerHTML=`<div class="room-num">${r.id}</div><div class="room-type">${r.type}</div><div class="badge">${r.status}</div><div style="font-size:.75rem;margin-top:6px;font-weight:600">${money(c.roomPrice)}</div>`;
-    d.onclick=()=>{ r.status = r.status==='available'?'occupied': r.status==='occupied'?'cleaning':'available'; toast('Room '+r.id+' now '+r.status); save(); };
-    board.appendChild(d);
-  });
-
-  const sl=document.getElementById('staffList'); sl.innerHTML='';
-  if(state.staff.length===0) sl.innerHTML='<p>No staff yet. Add your first staff above.</p>';
-  state.staff.forEach((s,i)=>{
-    sl.innerHTML+=`<div class="row"><span><b>${s.name}</b><br><small>${s.role} · ${s.shift} · ${money(s.salary)}/mo</small></span><span><span class="badge" style="background:${s.present?'#e6f7e6':'#fde8e8'}">${s.present?'On Duty':'Absent'}</span> <button onclick="togglePresent(${i})" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;cursor:pointer">Toggle</button></span></div>`;
-  });
-
-  const mg=document.getElementById('menuGrid'); mg.innerHTML='';
-  MENUS[region].forEach(m=>{
-    let displayPrice = m.price;
-    if (state.country === 'GH') displayPrice = Math.round(m.price / 10);
-    if (state.country === 'ZA') displayPrice = Math.round(m.price / 20);
-    if (state.country === 'KE') displayPrice = Math.round(m.price / 2);
-
-    let d=document.createElement('div'); d.className='menu-item';
-    d.innerHTML=`<i class="fas ${m.icon}" style="font-size:1.4rem;color:var(--primary)"></i><h4>${m.name}</h4><p>${money(displayPrice)}</p>`;
-    d.onclick=()=>{ cart.push({...m, price: displayPrice}); renderCart(); toast(m.name+' added'); };
-    mg.appendChild(d);
-  });
-
-  document.getElementById('feed').innerHTML = `
-    <p style="margin-bottom:10px">✓ ${state.staff.filter(s=>s.present).length} staff clocked in today</p>
-    <p style="margin-bottom:10px">✓ ${state.orders.length} active kitchen orders</p>
-    <p style="margin-bottom:10px">✓ ${money(state.todayRevenue)} in F&B revenue today</p>
-    <p style="margin-bottom:10px">✓ ${state.rooms.filter(r=>r.status==='occupied').length} rooms occupied out of ${state.rooms.length}</p>
-  `;
-  
-  renderCart();
-  renderKDS();
-}
-
-function renderCart(){
-  const el=document.getElementById('cartItems'); let total=0;
-  if(cart.length===0) el.innerHTML='<p style="color:var(--text-light);text-align:center;padding:20px">No items yet</p>';
-  else { el.innerHTML=''; cart.forEach(i=>{ total+=i.price; el.innerHTML+=`<div class="row"><span>${i.name}</span><b>${money(i.price)}</b></div>`; }); }
-  document.getElementById('cartTotal').innerText = money(total);
-}
-
-function renderKDS(){
-  const kdsBoard = document.getElementById('kdsBoard');
-  if(state.orders.length === 0){
-    kdsBoard.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;background:var(--white);border-radius:12px;color:var(--text-light)"><i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i><h3>No active orders</h3><p>Go to POS to create an order.</p></div>`;
-    return;
-  }
-  kdsBoard.innerHTML = '';
-  state.orders.forEach((order, index) => {
-    let itemsHtml = order.items.map(i => `<div class="ticket-item"><span>${i.name}</span></div>`).join('');
-    kdsBoard.innerHTML += `
-      <div class="ticket">
-        <div class="ticket-header"><span>#${order.id}</span><span>New</span></div>
-        ${itemsHtml}
-        <button class="ticket-btn" onclick="completeOrder(${index})">Mark Served</button>
-      </div>
-    `;
-  });
-}
-
-// ---------- ACTIONS ----------
-function sendToKitchen(){
-  if(cart.length === 0) return toast('Cart is empty');
-  let total = cart.reduce((a,b)=>a+b.price,0);
-  state.todayRevenue += total;
-  state.orders.push({ id: Math.floor(Math.random()*900)+100, items: [...cart] });
-  cart=[]; save(); toast('Order sent to Kitchen!');
-}
-
-function completeOrder(index){
-  const order = state.orders[index];
-  state.orders.splice(index, 1);
-  save(); toast(`Ound:var(--white);border-radius:12px;color:var(--text-light)">
-        <i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i>
-        <h3>No active orders</h3>
-        <p>Go to POS to create an order.</p>
-      </div>
-    </div>
-  </div>
-
-  <!-- SETTINGS -->
-  <div id="settings" class="view">
-    <h3>Settings</h3>
-    <div class="panel">
-      <label>Hotel Name</label><input id="hotelName" value="Osogbo Grand Hotel" oninput="saveSettings()">
-      <label>Country (Updates Currency & Menu)</label>
-      <select id="countrySelect" onchange="changeCountry()">
-        <option value="NG">Nigeria · Naira ₦</option>
-        <option value="GH">Ghana · Cedi GH₵</option>
-        <option value="KE">Kenya · Shilling KSh</option>
-        <option value="ZA">South Africa · Rand R</option>
-      </select>
-      <button class="btn btn-outline" onclick="resetDemo()" style="margin-top:20px;border-color:var(--danger);color:var(--danger)">Reset Demo Data</button>
-    </div>
-  </div>
-</div>
-
-<div id="toast" class="toast"></div>
-
-<script>
-// ---------- LOCALIZED DATA & CURRENCY ----------
-const COUNTRIES = {
-  NG:{code:'NGN',symbol:'₦',label:'NGN · ₦',roomPrice:15000,region:'West Africa'},
-  GH:{code:'GHS',symbol:'GH₵',label:'GHS · GH₵',roomPrice:350,region:'West Africa'},
-  KE:{code:'KES',symbol:'KSh',label:'KES · KSh',roomPrice:5000,region:'East Africa'},
-  ZA:{code:'ZAR',symbol:'R',label:'ZAR · R',roomPrice:850,region:'Southern Africa'}
-};
-
-const MENUS = {
-  'West Africa':[
-    {name:'Jollof Rice',price:4500,icon:'fa-bowl-rice'},
-    {name:'Fried Rice + Chicken',price:5500,icon:'fa-drumstick-bite'},
-    {name:'Amala + Ewedu',price:4000,icon:'fa-bowl-food'},
-    {name:'Pepper Soup',price:5000,icon:'fa-bowl-food'},
-    {name:'Suya Platter',price:6000,icon:'fa-fire'},
-    {name:'Ofada + Sauce',price:5000,icon:'fa-bowl-rice'}
-  ],
-  'East Africa':[
-    {name:'Pilau + Chicken',price:800,icon:'fa-bowl-rice'},
-    {name:'Nyama Choma',price:1200,icon:'fa-fire'},
-    {name:'Ugali + Sukuma',price:600,icon:'fa-bowl-food'},
-    {name:'Chapati + Beans',price:500,icon:'fa-bread-slice'},
-    {name:'Mandazi (3pcs)',price:200,icon:'fa-cookie'},
-    {name:'Tea + Samosa',price:300,icon:'fa-mug-hot'}
-  ],
-  'Southern Africa':[
-    {name:'Pap + Boerewors',price:180,icon:'fa-bowl-food'},
-    {name:'Bunny Chow',price:120,icon:'fa-bread-slice'},
-    {name:'Braai Platter',price:250,icon:'fa-fire'},
-    {name:'Bobotie',price:150,icon:'fa-bowl-rice'},
-    {name:'Chicken + Chips',price:140,icon:'fa-drumstick-bite'},
-    {name:'Malva Pudding',price:90,icon:'fa-cake-candles'}
-  ]
-};
-
-// ---------- STATE WITH PERSISTENCE ----------
-let state = JSON.parse(localStorage.getItem('hospios_v2_1')) || {
-  hotelName:'Osogbo Grand Hotel',
-  country:'NG',
-  rooms:[
-    {id:'101',type:'Standard',status:'available'},
-    {id:'102',type:'Standard',status:'occupied'},
-    {id:'103',type:'Deluxe',status:'cleaning'},
-    {id:'104',type:'Deluxe',status:'available'},
-    {id:'201',type:'Executive',status:'occupied'},
-    {id:'202',type:'Suite',status:'available'}
-  ],
-  staff:[
-    {name:'Aisha Bello',role:'Waiter / Waitress',shift:'Morning Shift',salary:65000,present:true},
-    {name:'Tunde Ojo',role:'Chef / Cook',shift:'Afternoon Shift',salary:95000,present:true},
-    {name:'Funke Ade',role:'Housekeeping',shift:'Morning Shift',salary:55000,present:false}
-  ],
-  todayRevenue: 0,
-  orders: []
-};
-
-let cart = [];
-
-// ---------- CORE FUNCTIONS ----------
-function save(){ localStorage.setItem('hospios_v2_1', JSON.stringify(state)); renderAll(); }
-function money(n){ const c = COUNTRIES[state.country]; return c.symbol + ' ' + Number(n).toLocaleString(); }
-function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
-function toggleMenu(){ document.getElementById('sidebar').classList.toggle('open'); document.getElementById('overlay').classList.toggle('open'); }
-
-function showView(id, el){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-  if(el) el.classList.add('active');
-  document.getElementById('pageTitle').innerText = el ? el.innerText.trim() : id;
-  if(window.innerWidth<=768) toggleMenu();
-}
-
-// ---------- RENDERING ----------
-function renderAll(){
-  const c = COUNTRIES[state.country];
-  const region = c.region;
-  
-  document.getElementById('currencyLabel').innerText = c.label;
-  document.getElementById('hotelNameLabel').innerText = state.hotelName;
-  document.getElementById('hotelName').value = state.hotelName;
-  document.getElementById('countrySelect').value = state.country;
-  document.getElementById('menuRegionLabel').innerText = region;
-
-  // Stats
-  let occ = Math.round(state.rooms.filter(r=>r.status==='occupied').length / state.rooms.length * 100);
-  document.getElementById('statOcc').innerText = occ + '%';
-  document.getElementById('statRev').innerText = money(state.todayRevenue);
-  document.getElementById('statStaff').innerText = state.staff.filter(s=>s.present).length + '/' + state.staff.length;
-  document.getElementById('statAvail').innerText = state.rooms.filter(r=>r.status==='available').length;
-
-  // Rooms
-  const board=document.getElementById('roomBoard'); board.innerHTML='';
-  state.rooms.forEach(r=>{
-    let d=document.createElement('div'); d.className='room-card '+r.status;
-    d.innerHTML=`<div class="room-num">${r.id}</div><div class="room-type">${r.type}</div><div class="badge">${r.status}</div><div style="font-size:.75rem;margin-top:6px;font-weight:600">${money(c.roomPrice)}</div>`;
-    d.onclick=()=>{ r.status = r.status==='available'?'occupied': r.status==='occupied'?'cleaning':'available'; toast('Room '+r.id+' now '+r.status); save(); };
-    board.appendChild(d);
-  });
-
-  // Staff
-  const sl=document.getElementById('staffList'); sl.innerHTML='';
-  if(state.staff.length===0) sl.innerHTML='<p>No staff yet. Add your first staff above.</p>';
-  state.staff.forEach((s,i)=>{
-    sl.innerHTML+=`<div class="row"><span><b>${s.name}</b><br><small>${s.role} · ${s.shift} · ${money(s.salary)}/mo</small></span><span><span class="badge" style="background:${s.present?'#e6f7e6':'#fde8e8'}">${s.present?'On Duty':'Absent'}</span> <button onclick="togglePresent(${i})" style="padding:6px 10px;border:1px solid #ddd;border-radius:6px;cursor:pointer">Toggle</button></span></div>`;
-  });
-
-  // Menu (Fixed: Now uses the regional menu pricing correctly)
-  const mg=document.getElementById('menuGrid'); mg.innerHTML='';
-  MENUS[region].forEach(m=>{
-    // If currency is not NGN, we simulate a conversion for the demo so the prices make sense
-    let displayPrice = m.price;
-    if (state.country === 'GH') displayPrice = Math.round(m.price / 10); // Fake conversion for demo
-    if (state.country === 'ZA') displayPrice = Math.round(m.price / 20);
-    if (state.country === 'KE') displayPrice = Math.round(m.price / 2);
-
-    let d=document.createElement('div'); d.className='menu-item';
-    d.innerHTML=`<i class="fas ${m.icon}" style="font-size:1.4rem;color:var(--primary)"></i><h4>${m.name}</h4><p>${money(displayPrice)}</p>`;
-    d.onclick=()=>{ cart.push({...m, price: displayPrice}); renderCart(); toast(m.name+' added'); };
-    mg.appendChild(d);
-  });
+  // Render Manage Lists (For Settings Page)
+  renderManageLists();
 
   // Feed
   document.getElementById('feed').innerHTML = `
@@ -717,50 +325,14 @@ function renderAll(){
   renderKDS();
 }
 
-function renderCart(){
-  const el=document.getElementById('cartItems'); let total=0;
-  if(cart.length===0) el.innerHTML='<p style="color:var(--text-light);text-align:center;padding:20px">No items yet</p>';
-  else { el.innerHTML=''; cart.forEach(i=>{ total+=i.price; el.innerHTML+=`<div class="row"><span>${i.name}</span><b>${money(i.price)}</b></div>`; }); }
-  document.getElementById('cartTotal').innerText = money(total);
-}
-
-function renderKDS(){
-  const kdsBoard = document.getElementById('kdsBoard');
-  if(state.orders.length === 0){
-    kdsBoard.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;background:var(--white);border-radius:12px;color:var(--text-light)"><i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i><h3>No active orders</h3><p>Go to POS to create an order.</p></div>`;
-    return;
-  }
-  kdsBoard.innerHTML = '';
-  state.orders.forEach((order, index) => {
-    let itemsHtml = order.items.map(i => `<div class="ticket-item"><span>${i.name}</span></div>`).join('');
-    kdsBoard.innerHTML += `
-      <div class="ticket">
-        <div class="ticket-header"><span>#${order.id}</span><span>New</span></div>
-        ${itemsHtml}
-        <button class="ticket-btn" onclick="completeOrder(${index})">Mark Served</button>
-      </div>
-    `;
+function renderManageLists() {
+  // Rooms
+  const rl = document.getElementById('manageRoomsList');
+  rl.innerHTML = '<h5 style="margin-top:10px;color:var(--text-light)">Existing Rooms:</h5>';
+  state.rooms.forEach((r, i) => {
+    rl.innerHTML += `<div class="row"><span>Room ${r.id} (${r.type})</span> <button class="delete-btn" onclick="deleteRoom(${i})">Delete</button></div>`;
   });
-}
 
-// ---------- ACTIONS ----------
-function sendToKitchen(){
-  if(cart.length === 0) return toast('Cart is empty');
-  let total = cart.reduce((a,b)=>a+b.price,0);
-  state.todayRevenue += total;
-  state.orders.push({ id: Math.floor(Math.random()*900)+100, items: [...cart] });
-  cart=[]; save(); toast('Order sent to Kitchen!');
-}
-
-function completeOrder(index){
-  const order = state.orders[index];
-  state.orders.splice(index, 1);
-  save(); toast(`Order #${order.id} completed.`);
-}
-
-function clearCart(){ cart=[]; renderCart(); }
-
-function addStaff(){
-  const name=document.getElementById('staffName').value.trim();
-  if(!name) return toast('Enter staff name');
-  state.staff.push({name, role:document.getElementById('staffRole').value, shift:doc
+  // Menu
+  const ml = document.getElementById('manageMenuList');
+  ml.inne
