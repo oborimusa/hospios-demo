@@ -306,4 +306,70 @@
 
       const mg=document.getElementById('menuGrid');
       mg.innerHTML='';
-      stat
+      state.customMenu.forEach(m=>{
+        let price = m.price;
+        if (state.country === 'GH') price = Math.round(m.price / 10);
+        if (state.country === 'ZA') price = Math.round(m.price / 20);
+        if (state.country === 'KE') price = Math.round(m.price / 2);
+        let div=document.createElement('div'); div.className='menu-item';
+        div.innerHTML=`<i class="fas ${m.icon}" style="font-size:1.5rem;color:var(--primary)"></i><h4>${m.name}</h4><p>${money(price)}</p>`;
+        mg.appendChild(div);
+      });
+
+      renderCart(); 
+      renderKDS(); 
+      renderFeed(); 
+      renderManageLists();
+    }
+
+    function renderCart(){
+      const ci=document.getElementById('cartItems'); const ct=document.getElementById('cartTotal');
+      ci.innerHTML=''; let total=0;
+      cart.forEach((it,i)=>{ total+=it.price; ci.innerHTML+=`<div class="row"><span>${it.name}</span><span>${money(it.price)} <button onclick="removeCart(${i})" style="color:red;border:none;background:none;cursor:pointer">x</button></span></div>`; });
+      ct.innerText=money(total);
+    }
+    
+    function renderKDS(){
+      const kds=document.getElementById('kdsBoard'); kds.innerHTML='';
+      if(state.orders.length === 0) {
+        kds.innerHTML = `<div style="grid-column:1/-1;padding:40px;text-align:center;background:var(--white);border-radius:12px;color:var(--text-light)"><i class="fas fa-fire-burner" style="font-size:3rem;margin-bottom:16px;color:var(--border)"></i><h3>No active orders</h3><p>Go to POS to create an order.</p></div>`;
+        return;
+      }
+      state.orders.forEach((o,i)=>{ kds.innerHTML+=`<div class="ticket"><div class="ticket-header"><span>Order #${100+i}</span><span>${o.time}</span></div>${o.items.map(it=>`<div class="ticket-item"><span>${it.name}</span></div>`).join('')}<button class="ticket-btn" onclick="completeOrder(${i})">Complete</button></div>`; });
+    }
+    
+    function renderFeed(){
+      const feed=document.getElementById('feed'); feed.innerHTML=`<div class="row"><span>System Ready - ${state.rooms.length} Rooms - ${state.customMenu.length} Menu Items</span><span class="badge">${new Date().toLocaleTimeString()}</span></div>`;
+    }
+    
+    function renderManageLists(){
+      const mrl=document.getElementById('manageRoomsList'); mrl.innerHTML=''; state.rooms.forEach((r,i)=>{ mrl.innerHTML+=`<div class="row"><span>${r.id} - ${r.type} (${r.status})</span><button class="delete-btn" data-action="room" data-index="${i}">Delete</button></div>`; });
+      const mml=document.getElementById('manageMenuList'); mml.innerHTML=''; state.customMenu.forEach((m,i)=>{ mml.innerHTML+=`<div class="row"><span>${m.name} - ${money(m.price)}</span><button class="delete-btn" data-action="menu" data-index="${i}">Delete</button></div>`; });
+    }
+
+    // GLOBAL FUNCTIONS
+    window.addStaff = function(){ const name=document.getElementById('staffName').value.trim(); if(!name) return toast('Enter staff name'); state.staff.push({name, role:document.getElementById('staffRole').value, shift:document.getElementById('staffShift').value, salary:parseInt(document.getElementById('staffSalary').value)||50000, present:true}); document.getElementById('staffName').value=''; save(); toast('Staff added'); }
+    window.sendToKitchen = function(){ if(cart.length===0) return toast('Cart empty'); state.orders.push({items:[...cart], time:new Date().toLocaleTimeString()}); state.todayRevenue+=cart.reduce((a,b)=>a+b.price,0); cart=[]; save(); toast('Sent to Kitchen'); document.querySelector('.nav-item[data-target="kds"]').click(); }
+    window.clearCart = function(){ cart=[]; renderCart(); }
+    window.removeCart = function(i){ cart.splice(i,1); renderCart(); }
+    window.completeOrder = function(i){ state.orders.splice(i,1); save(); toast('Order completed'); }
+    window.saveSettings = function(){ state.hotelName=document.getElementById('hotelName').value; save(); }
+    window.changeCountry = function(){ state.country=document.getElementById('countrySelect').value; const region=COUNTRIES[state.country].region; if(confirm('Change menu to '+region+'?')){ state.customMenu=[...DEFAULT_MENUS[region]]; } save(); toast('Country: '+state.country); }
+    window.addRoom = function(){ const num=document.getElementById('newRoomNum').value.trim(); if(!num) return toast('Enter room number'); state.rooms.push({id:num, type:document.getElementById('newRoomType').value, status:'available'}); document.getElementById('newRoomNum').value=''; save(); toast('Room added'); }
+    window.addMenuItem = function(){ const name=document.getElementById('newItemName').value.trim(); const price=parseInt(document.getElementById('newItemPrice').value); if(!name || !price) return toast('Enter name and price'); state.customMenu.push({name, price, icon:document.getElementById('newItemIcon').value}); document.getElementById('newItemName').value=''; document.getElementById('newItemPrice').value=''; save(); toast('Menu added'); }
+    window.resetDemo = function(){ if(confirm('Reset all?')){ localStorage.removeItem('hospios_v5'); location.reload(); } }
+
+    renderAll();
+    console.log("HospiOS V5.0 Initialized Successfully");
+  }
+
+  // Execute when DOM is ready, or immediately if already loaded
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initApp);
+  } else {
+    initApp();
+  }
+})();
+</script>
+</body>
+</html>
