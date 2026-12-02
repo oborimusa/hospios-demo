@@ -4,10 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>HospiOS V4.1 · Error Proof</title>
+<title>HospiOS V4.2 · Fixed</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-  /* CSS remains the same as V4.0 to save space - but is embedded here fully */
   :root{--primary:#0f6b5c;--primary-light:#e3f1f0;--dark:#0b1e2b;--bg:#f4f7f9;--white:#fff;--border:#dce4ec;--text:#2e4057;--text-light:#6b7e8f;--danger:#d9534f;--warning:#f0ad4e;--success:#5cb85c}
   *{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
   body{background:var(--bg);color:var(--text);display:flex;height:100vh;overflow:hidden; position: relative;}
@@ -43,6 +42,7 @@
   .pos-layout{display:grid;grid-template-columns:2fr 1fr;gap:16px}
   .menu-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
   .menu-item{background:var(--white);border:1px solid var(--border);border-radius:12px;padding:14px;text-align:center;cursor:pointer;transition:.2s; user-select: none;}
+  .menu-item:hover{border-color:var(--primary);transform:translateY(-2px)}
   .menu-item h4{font-size:.9rem;margin:6px 0 4px}
   .menu-item p{font-weight:700;color:var(--primary)}
   .btn{width:100%;padding:13px;background:var(--primary);color:#fff;border:none;border-radius:8px;font-weight:700;cursor:pointer;margin-top:8px;font-size:.95rem}
@@ -72,7 +72,7 @@
 <label for="menu-toggle" class="overlay"></label>
 
 <div class="sidebar" id="sidebar">
-  <div class="brand"><i class="fas fa-hotel"></i> Hospi<span>OS</span> <span style="font-size:.7rem;background:#6bc5b0;color:#0b1e2b;padding:2px 6px;border-radius:10px">V4.1</span></div>
+  <div class="brand"><i class="fas fa-hotel"></i> Hospi<span>OS</span> <span style="font-size:.7rem;background:#6bc5b0;color:#0b1e2b;padding:2px 6px;border-radius:10px">V4.2</span></div>
   <div class="nav-menu">
     <div class="nav-item active" data-target="dashboard"><i class="fas fa-chart-pie"></i> Dashboard</div>
     <div class="nav-item" data-target="frontdesk"><i class="fas fa-bell-concierge"></i> Front Desk</div>
@@ -118,7 +118,7 @@
       <input id="staffName" placeholder="Staff name e.g. Aisha Bello">
       <select id="staffRole"><option>Waiter / Waitress</option><option>Chef / Cook</option><option>Housekeeping</option><option>Front Desk</option><option>Barman</option><option>Security</option></select>
       <select id="staffShift"><option>Morning Shift</option><option>Afternoon Shift</option><option>Night Shift</option></select>
-      <input id="staffSalary" type="number" placeholder="Monthly salary in local currency">
+      <input id="staffSalary" type="number" placeholder="Monthly salary">
       <button class="btn" onclick="addStaff()">Add Staff Member</button>
     </div>
     <div class="panel"><h3>Today Roster</h3><div id="staffList"></div></div>
@@ -181,29 +181,20 @@
 <div id="toast" class="toast"></div>
 
 <script>
-// We wrap everything in DOMContentLoaded to ensure the HTML is ready
 document.addEventListener('DOMContentLoaded', () => {
-  console.log("HospiOS V4.1 Loaded");
-
-  // ---------- DATA ----------
   const COUNTRIES = {
     NG:{code:'NGN',symbol:'₦',label:'NGN · ₦',roomPrice:15000,region:'West Africa'},
     GH:{code:'GHS',symbol:'GH₵',label:'GHS · GH₵',roomPrice:350,region:'West Africa'},
     KE:{code:'KES',symbol:'KSh',label:'KES · KSh',roomPrice:5000,region:'East Africa'},
     ZA:{code:'ZAR',symbol:'R',label:'ZAR · R',roomPrice:850,region:'Southern Africa'}
   };
-
   const DEFAULT_MENUS = {
     'West Africa':[ {name:'Jollof Rice',price:4500,icon:'fa-bowl-rice'}, {name:'Fried Rice',price:5500,icon:'fa-drumstick-bite'}, {name:'Amala + Ewedu',price:4000,icon:'fa-bowl-food'}, {name:'Pepper Soup',price:5000,icon:'fa-bowl-food'}, {name:'Suya Platter',price:6000,icon:'fa-fire'}, {name:'Ofada + Sauce',price:5000,icon:'fa-bowl-rice'} ],
     'East Africa':[ {name:'Pilau + Chicken',price:800,icon:'fa-bowl-rice'}, {name:'Nyama Choma',price:1200,icon:'fa-fire'}, {name:'Ugali + Sukuma',price:600,icon:'fa-bowl-food'}, {name:'Chapati + Beans',price:500,icon:'fa-bread-slice'}, {name:'Mandazi',price:200,icon:'fa-cookie'}, {name:'Tea + Samosa',price:300,icon:'fa-mug-hot'} ],
     'Southern Africa':[ {name:'Pap + Boerewors',price:180,icon:'fa-bowl-food'}, {name:'Bunny Chow',price:120,icon:'fa-bread-slice'}, {name:'Braai Platter',price:250,icon:'fa-fire'}, {name:'Bobotie',price:150,icon:'fa-bowl-rice'}, {name:'Chicken + Chips',price:140,icon:'fa-drumstick-bite'}, {name:'Malva Pudding',price:90,icon:'fa-cake-candles'} ]
   };
-
   let state;
-  try {
-    state = JSON.parse(localStorage.getItem('hospios_v4_1'));
-  } catch(e) { console.log("State error, resetting"); }
-
+  try { state = JSON.parse(localStorage.getItem('hospios_v4_2')); } catch(e){}
   if (!state) {
     state = {
       hotelName:'Osogbo Grand Hotel', country:'NG',
@@ -212,72 +203,33 @@ document.addEventListener('DOMContentLoaded', () => {
       customMenu: [], todayRevenue: 0, orders: []
     };
   }
-
   if (!state.customMenu || state.customMenu.length === 0) {
     state.customMenu = [...DEFAULT_MENUS[COUNTRIES[state.country].region]];
   }
-
   let cart = [];
+  function save(){ localStorage.setItem('hospios_v4_2', JSON.stringify(state)); renderAll(); }
+  function money(n){ const c = COUNTRIES[state.country]; return c.symbol + ' ' + Number(n).toLocaleString(); }
+  function toast(m){ const t=document.getElementById('toast'); t.innerText=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
 
-  // ---------- FUNCTIONS ----------
-  function save(){ 
-    try {
-      localStorage.setItem('hospios_v4_1', JSON.stringify(state)); 
-      renderAll(); 
-    } catch(e) { console.log("Save failed: ", e); }
-  }
-
-  function money(n){ 
-    const c = COUNTRIES[state.country]; 
-    return c.symbol + ' ' + Number(n).toLocaleString(); 
-  }
-
-  function toast(m){ 
-    const t=document.getElementById('toast'); 
-    if(!t) return;
-    t.innerText=m; 
-    t.classList.add('show'); 
-    setTimeout(()=>t.classList.remove('show'),3000); 
-  }
-
-  // ---------- EVENT DELEGATION ----------
   document.body.addEventListener('click', function(e) {
-    // 1. Navigation
     const navTarget = e.target.closest('[data-target]');
     if (navTarget) {
-      e.preventDefault();
       const targetView = navTarget.getAttribute('data-target');
-      const sidebarItem = document.querySelector(`.nav-item[data-target="${targetView}"]`);
-      
       document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-      const viewEl = document.getElementById(targetView);
-      if(viewEl) viewEl.classList.add('active');
-      
+      document.getElementById(targetView).classList.add('active');
       document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
-      if(sidebarItem) {
-        sidebarItem.classList.add('active');
-        document.getElementById('pageTitle').innerText = sidebarItem.innerText.trim();
-      }
-      
-      const toggle = document.getElementById('menu-toggle');
-      if(toggle) toggle.checked = false; 
+      const sidebarItem = document.querySelector(`.nav-item[data-target="${targetView}"]`);
+      if(sidebarItem){ sidebarItem.classList.add('active'); document.getElementById('pageTitle').innerText = sidebarItem.innerText.trim(); }
+      document.getElementById('menu-toggle').checked = false;
       return;
     }
-
-    // 2. Room Cards
     const roomCard = e.target.closest('.room-card');
     if (roomCard) {
       const roomId = roomCard.querySelector('.room-num').innerText;
       const room = state.rooms.find(r => r.id === roomId);
-      if (room) {
-        room.status = room.status === 'available' ? 'occupied' : room.status === 'occupied' ? 'cleaning' : 'available';
-        toast('Room ' + room.id + ' now ' + room.status);
-        save();
-      }
+      if (room) { room.status = room.status === 'available' ? 'occupied' : room.status === 'occupied' ? 'cleaning' : 'available'; toast('Room ' + room.id + ' now ' + room.status); save(); }
       return;
     }
-
-    // 3. Menu Items
     const menuItem = e.target.closest('.menu-item');
     if (menuItem) {
       const itemName = menuItem.querySelector('h4').innerText;
@@ -287,64 +239,94 @@ document.addEventListener('DOMContentLoaded', () => {
         if (state.country === 'GH') displayPrice = Math.round(item.price / 10);
         if (state.country === 'ZA') displayPrice = Math.round(item.price / 20);
         if (state.country === 'KE') displayPrice = Math.round(item.price / 2);
-        
         cart.push({ name: item.name, price: displayPrice });
-        renderCart();
-        toast(item.name + ' added');
+        renderCart(); toast(item.name + ' added');
       }
       return;
     }
-
-    // 4. Delete Buttons
     if (e.target.classList.contains('delete-btn')) {
       const action = e.target.getAttribute('data-action');
       const index = parseInt(e.target.getAttribute('data-index'));
-      if (action === 'room') {
-        if(confirm('Delete this room?')) {
-          state.rooms.splice(index, 1);
-          save(); toast('Room deleted');
-        }
-      } else if (action === 'menu') {
-        if(confirm('Delete this menu item?')) {
-          state.customMenu.splice(index, 1);
-          save(); toast('Item deleted');
-        }
-      }
+      if (action === 'room') { if(confirm('Delete room?')){ state.rooms.splice(index, 1); save(); toast('Room deleted'); } }
+      else if (action === 'menu') { if(confirm('Delete item?')){ state.customMenu.splice(index, 1); save(); toast('Item deleted'); } }
+      else if (action === 'staff') { if(confirm('Delete staff?')){ state.staff.splice(index, 1); save(); toast('Staff deleted'); } }
       return;
     }
   });
 
-  // ---------- RENDER FUNCTIONS ----------
   function renderAll(){
-    try {
-      const c = COUNTRIES[state.country];
-      
-      document.getElementById('currencyLabel').innerText = c.label;
-      document.getElementById('hotelNameLabel').innerText = state.hotelName;
-      document.getElementById('hotelName').value = state.hotelName;
-      document.getElementById('countrySelect').value = state.country;
+    const c = COUNTRIES[state.country];
+    document.getElementById('currencyLabel').innerText = c.label;
+    document.getElementById('hotelNameLabel').innerText = state.hotelName;
+    document.getElementById('hotelName').value = state.hotelName;
+    document.getElementById('countrySelect').value = state.country;
+    document.getElementById('menuRegionLabel').innerText = c.region;
+    let occ = state.rooms.length > 0 ? Math.round(state.rooms.filter(r=>r.status==='occupied').length / state.rooms.length * 100) : 0;
+    document.getElementById('statOcc').innerText = occ + '%';
+    document.getElementById('statRev').innerText = money(state.todayRevenue);
+    document.getElementById('statStaff').innerText = state.staff.filter(s=>s.present).length + '/' + state.staff.length;
+    document.getElementById('statAvail').innerText = state.rooms.filter(r=>r.status==='available').length;
 
-      let occ = state.rooms.length > 0 ? Math.round(state.rooms.filter(r=>r.status==='occupied').length / state.rooms.length * 100) : 0;
-      document.getElementById('statOcc').innerText = occ + '%';
-      document.getElementById('statRev').innerText = money(state.todayRevenue);
-      document.getElementById('statStaff').innerText = state.staff.filter(s=>s.present).length + '/' + state.staff.length;
-      document.getElementById('statAvail').innerText = state.rooms.filter(r=>r.status==='available').length;
+    const board=document.getElementById('roomBoard'); 
+    board.innerHTML='';
+    state.rooms.forEach(r=>{
+      let d=document.createElement('div'); d.className='room-card '+r.status;
+      d.innerHTML=`<div class="room-num">${r.id}</div><div class="room-type">${r.type}</div><div class="badge">${r.status}</div><div style="font-size:.75rem;margin-top:6px;font-weight:600">${money(c.roomPrice)}</div>`;
+      board.appendChild(d);
+    });
 
-      // Rooms
-      const board=document.getElementById('roomBoard'); 
-      if(board) {
-        board.innerHTML='';
-        state.rooms.forEach(r=>{
-          let d=document.createElement('div'); 
-          d.className='room-card '+r.status;
-          d.innerHTML=`<div class="room-num">${r.id}</div><div class="room-type">${r.type}</div><div class="badge">${r.status}</div><div style="font-size:.75rem;margin-top:6px;font-weight:600">${money(c.roomPrice)}</div>`;
-          board.appendChild(d);
-        });
-      }
+    const sl=document.getElementById('staffList'); 
+    sl.innerHTML='';
+    state.staff.forEach((s,i)=>{
+      sl.innerHTML+=`<div class="row"><span><b>${s.name}</b><br><small>${s.role} · ${s.shift} · ${money(s.salary)}/mo</small></span><span><span class="badge" style="background:${s.present?'#e6f7e6':'#fde8e8'}">${s.present?'On Duty':'Off'}</span> <button class="delete-btn" data-action="staff" data-index="${i}">X</button></span></div>`;
+    });
 
-      // Staff
-      const sl=document.getElementById('staffList'); 
-      if(sl) {
-        sl.innerHTML='';
-        state.staff.forEach((s,i)=>{
-          sl.innerHTML+=`<div class="row"><span><b>${s.name}</b><br><small>${s.role} · ${s.shift} · ${money(s.salary)}/mo</small></span><span><span class="badge" style="background:${s.present?'#e6f7e6':'#fde8e8'}">${s.present?'On D
+    const mg=document.getElementById('menuGrid');
+    mg.innerHTML='';
+    state.customMenu.forEach(m=>{
+      let price = m.price;
+      if (state.country === 'GH') price = Math.round(m.price / 10);
+      if (state.country === 'ZA') price = Math.round(m.price / 20);
+      if (state.country === 'KE') price = Math.round(m.price / 2);
+      let div=document.createElement('div'); div.className='menu-item';
+      div.innerHTML=`<i class="fas ${m.icon}" style="font-size:1.5rem;color:var(--primary)"></i><h4>${m.name}</h4><p>${money(price)}</p>`;
+      mg.appendChild(div);
+    });
+
+    renderCart(); renderKDS(); renderFeed(); renderManageLists();
+  }
+
+  function renderCart(){
+    const ci=document.getElementById('cartItems'); const ct=document.getElementById('cartTotal');
+    ci.innerHTML=''; let total=0;
+    cart.forEach((it,i)=>{ total+=it.price; ci.innerHTML+=`<div class="row"><span>${it.name}</span><span>${money(it.price)} <button onclick="removeCart(${i})" style="color:red;border:none;background:none;cursor:pointer">x</button></span></div>`; });
+    ct.innerText=money(total);
+  }
+  function renderKDS(){
+    const kds=document.getElementById('kdsBoard'); kds.innerHTML='';
+    state.orders.forEach((o,i)=>{ kds.innerHTML+=`<div class="ticket"><div class="ticket-header"><span>Order #${100+i}</span><span>${o.time}</span></div>${o.items.map(it=>`<div class="ticket-item"><span>${it.name}</span></div>`).join('')}<button class="ticket-btn" onclick="completeOrder(${i})">Complete</button></div>`; });
+  }
+  function renderFeed(){
+    const feed=document.getElementById('feed'); feed.innerHTML=`<div class="row"><span>System Ready - ${state.rooms.length} Rooms - ${state.customMenu.length} Menu Items</span><span class="badge">${new Date().toLocaleTimeString()}</span></div>`;
+  }
+  function renderManageLists(){
+    const mrl=document.getElementById('manageRoomsList'); mrl.innerHTML=''; state.rooms.forEach((r,i)=>{ mrl.innerHTML+=`<div class="row"><span>${r.id} - ${r.type} (${r.status})</span><button class="delete-btn" data-action="room" data-index="${i}">Delete</button></div>`; });
+    const mml=document.getElementById('manageMenuList'); mml.innerHTML=''; state.customMenu.forEach((m,i)=>{ mml.innerHTML+=`<div class="row"><span>${m.name} - ${money(m.price)}</span><button class="delete-btn" data-action="menu" data-index="${i}">Delete</button></div>`; });
+  }
+
+  window.addStaff = function(){ const name=document.getElementById('staffName').value.trim(); if(!name) return toast('Enter staff name'); state.staff.push({name, role:document.getElementById('staffRole').value, shift:document.getElementById('staffShift').value, salary:parseInt(document.getElementById('staffSalary').value)||50000, present:true}); document.getElementById('staffName').value=''; save(); toast('Staff added'); }
+  window.sendToKitchen = function(){ if(cart.length===0) return toast('Cart empty'); state.orders.push({items:[...cart], time:new Date().toLocaleTimeString()}); state.todayRevenue+=cart.reduce((a,b)=>a+b.price,0); cart=[]; save(); toast('Sent to Kitchen'); document.querySelector('.nav-item[data-target="kds"]').click(); }
+  window.clearCart = function(){ cart=[]; renderCart(); }
+  window.removeCart = function(i){ cart.splice(i,1); renderCart(); }
+  window.completeOrder = function(i){ state.orders.splice(i,1); save(); toast('Order completed'); }
+  window.saveSettings = function(){ state.hotelName=document.getElementById('hotelName').value; save(); }
+  window.changeCountry = function(){ state.country=document.getElementById('countrySelect').value; const region=COUNTRIES[state.country].region; if(confirm('Change menu to '+region+'?')){ state.customMenu=[...DEFAULT_MENUS[region]]; } save(); toast('Country: '+state.country); }
+  window.addRoom = function(){ const num=document.getElementById('newRoomNum').value.trim(); if(!num) return toast('Enter room number'); state.rooms.push({id:num, type:document.getElementById('newRoomType').value, status:'available'}); document.getElementById('newRoomNum').value=''; save(); toast('Room added'); }
+  window.addMenuItem = function(){ const name=document.getElementById('newItemName').value.trim(); const price=parseInt(document.getElementById('newItemPrice').value); if(!name || !price) return toast('Enter name and price'); state.customMenu.push({name, price, icon:document.getElementById('newItemIcon').value}); document.getElementById('newItemName').value=''; document.getElementById('newItemPrice').value=''; save(); toast('Menu added'); }
+  window.resetDemo = function(){ if(confirm('Reset all?')){ localStorage.removeItem('hospios_v4_2'); location.reload(); } }
+
+  renderAll();
+});
+</script>
+</body>
+</html>
